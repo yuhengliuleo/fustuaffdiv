@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html><head>
-    <base href="http://xg.wxqyh.jspi.cn:80/">
+<meta name="color-scheme" content="light only">
+    
     
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -624,19 +625,21 @@ input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { color: r
 .tab-label { color: white; }
 </style>
 <style id="fx-bar-style">
-.fx-topbar{position:fixed;top:0;left:0;right:0;height:44px;z-index:100000;background:#fff;border-bottom:1px solid #ededed;display:flex;align-items:center;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;}
-.fx-topbar a{text-decoration:none;color:#1a1a1a;}
-.fx-topbar .fx-back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:0 0 44px;}
-.fx-topbar .fx-title{flex:1;text-align:center;font-size:17px;font-weight:500;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.fx-topbar .fx-right{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#1a1a1a;flex:0 0 44px;}
+.fx-topbar{position:fixed;top:0;left:0;right:0;height:44px;z-index:100000;background:#111;display:flex;align-items:center;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;}
+.fx-topbar a{text-decoration:none;color:#fff;}
+.fx-topbar .fx-back{width:40px;height:44px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;}
+.fx-topbar .fx-back svg{width:22px;height:22px;display:block;}
+.fx-topbar .fx-close{width:34px;height:44px;display:flex;align-items:center;justify-content:center;flex:0 0 34px;font-size:17px;color:#fff;line-height:1;}
+.fx-topbar .fx-title{position:absolute;left:50%;top:0;height:44px;line-height:44px;transform:translateX(-50%);font-size:17px;font-weight:500;color:#fff;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis;}
+.fx-topbar .fx-right{margin-left:auto;width:54px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;letter-spacing:1px;}
 .fx-spacer{height:44px;width:100%;}
 .fx-withbar .content{top:44px !important;}
-
+.fx-withbar .bar-tab{padding-bottom: env(safe-area-inset-bottom, 0px) !important;}
 </style>
 </head>
   
 <body data-genuitec-lp-enabled="false" data-genuitec-file-id="wc1-197" data-genuitec-path="/stmg-jspi/src/main/webapp/mobile/pages/leave/leave_stuGrid.jsp" class="fx-withbar">
-<div class="fx-topbar"><a class="fx-back" href="home.html">‹</a><div class="fx-title">我的请假</div><div class="fx-right">···</div></div><div class="fx-spacer"></div>
+<div class="fx-topbar"><a class="fx-back" href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></a><span class="fx-close">✕</span><div class="fx-title">我的请假</div><div class="fx-right">···</div></div><div class="fx-spacer"></div>
    <div class="page-group" data-genuitec-lp-enabled="false" data-genuitec-file-id="wc1-197" data-genuitec-path="/stmg-jspi/src/main/webapp/mobile/pages/leave/leave_stuGrid.jsp">
     <div class="page page-current">
         <div class="page">
@@ -693,7 +696,6 @@ input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { color: r
 (function(){
   document.querySelectorAll('.page').forEach(function(p){p.classList.add('page-current');});
   document.title = '我的请假';
-  // tabs
   var links = document.querySelectorAll('.buttons-tab .tab-link');
   links.forEach(function(a){
     a.addEventListener('click', function(e){
@@ -710,6 +712,70 @@ input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { color: r
   window.viewForm = function(id){ location.href = 'detail.html?id=' + encodeURIComponent(id || ''); };
   window.Revoke = function(id, st){ alert('该请假记录状态：' + st); };
   window.viewAdd = function(){ location.href = 'add.html'; };
+
+  // ---- 用「编辑器生成的那条 + 同姓名假记录」重建列表 ----
+  var tab1 = document.getElementById('tab1');
+  if (tab1) {
+    var tmp = tab1.innerHTML;
+    function pickSrc(kw) {
+      var re = /<img[^>]*>/g, m;
+      while ((m = re.exec(tmp))) {
+        if (m[0].indexOf(kw) >= 0) { var s = m[0].match(/src="([^"]+)"/); if (s) return s[1]; }
+      }
+      return '';
+    }
+    var llSrc = pickSrc('width: 14px');
+    var arrowSrc = pickSrc('10px');
+
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem('fustu_leavedata') || 'null'); } catch(e) {}
+    var name = (d && d.applicant) ? d.applicant : '苏靖远';
+
+    function fmtDT(dt) {
+      function p(n){ return String(n).padStart(2, '0'); }
+      return dt.getFullYear() + '-' + p(dt.getMonth()+1) + '-' + p(dt.getDate()) + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes());
+    }
+    function randId(){ return Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2, 12); }
+
+    var cards = [];
+    function card(o) {
+      var id = o.id || randId();
+      return '<div class="card"><div class="card-header"><span class="fw_name" style="width: 60%;">' + o.type + '</span>' +
+        (arrowSrc ? '<img src="' + arrowSrc + '" width="10px" alt="" hidden="">' : '') +
+        '<span class="see_info" onclick="viewForm(\'' + id + '\')">查看</span>' +
+        '<span class="see_info" onclick="Revoke(\'' + id + '\',\'' + o.status + '\')">撤销</span></div>' +
+        '<div class="card-content"><div class="card-content-inner" style=" height: 100px; " onclick="viewForm(\'' + id + '\')">' +
+        '<span class="color-gray">姓名：' + name + '</span>' +
+        '<span class="pull-right color-gray time">请假类型：' + o.cat + '</span>' +
+        '<div class="row"><span class="color-gray pull-left">请假时间：' + o.start + ' 至 ' + o.end + '</span></div>' +
+        '<div class="row"><span class="color-gray pull-left text-left" style="position: relative; ">' +
+        (llSrc ? '<img style="width: 14px; position: absolute; top: 2px;" src="' + llSrc + '" alt="">' : '') +
+        '<span style=" margin-left: 18px; display: inline-block; ">状态：' + o.status + '</span></span></div>' +
+        '</div></div></div>';
+    }
+
+    // 第一条：编辑器生成的那条
+    if (d) {
+      cards.push(card({
+        type: d.leaveType || '节假日请假', cat: d.leaveCategory || '事假',
+        start: d.startTime || '', end: d.endTime || '', status: d.status || '审核通过'
+      }));
+    }
+    // 下面是同姓名、不同日期的「周末」假记录
+    var statuses = ['已销假', '已销假', '已撤销', '已销假', '已销假', '已撤销', '已销假', '已销假', '已撤销', '已销假'];
+    var base = new Date();
+    for (var i = 0; i < 10; i++) {
+      var sat = new Date(base.getTime());
+      sat.setDate(sat.getDate() - 7 * i);
+      var dow = sat.getDay();
+      sat.setDate(sat.getDate() - ((dow + 7 - 6) % 7));   // 最近的周六
+      var s = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate(), 8, 0);
+      var e = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate(), 20, 0);
+      cards.push(card({ type: '周末请假', cat: '事假', start: fmtDT(s), end: fmtDT(e), status: statuses[i] }));
+    }
+
+    tab1.innerHTML = cards.join('') + '<div class="dropload-down"><div class="dropload-noData">已经到底了</div></div>';
+  }
 })();
 
 </script>
