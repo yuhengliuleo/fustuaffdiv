@@ -102,7 +102,7 @@
 
         <div class="form-group">
             <label for="applicant">申请人姓名：</label>
-            <input type="text" id="applicant" placeholder="例如：刘宇恒">
+            <input type="text" id="applicant" placeholder="例如：苏靖远">
         </div>
 
         <div class="form-group">
@@ -117,8 +117,20 @@
         </div>
 
         <div class="form-group">
-            <label for="team">大队：</label>
-            <input type="text" id="team" placeholder="例如：国合学院学生大队">
+            <label for="team">学院：</label>
+            <select id="team">
+                <option value="公安管理学院">公安管理学院</option>
+                <option value="治安学院">治安学院</option>
+                <option value="侦查学院">侦查学院</option>
+                <option value="刑事科学技术学院">刑事科学技术学院</option>
+                <option value="网络空间安全学院" selected>网络空间安全学院</option>
+                <option value="法学院">法学院</option>
+                <option value="警体战训学院">警体战训学院</option>
+                <option value="国际合作学院（国际合作中心）">国际合作学院（国际合作中心）</option>
+                <option value="国家安全学院">国家安全学院</option>
+                <option value="数智警务技术学院">数智警务技术学院</option>
+                <option value="交通管理学院">交通管理学院</option>
+            </select>
         </div>
 
         <div class="form-group">
@@ -471,9 +483,9 @@ ${bodyInner}
         }
 
         function generatePage() {
-            const applicant = document.getElementById('applicant').value || '刘宇恒';
-            const team = document.getElementById('team').value || '国合学院学生大队';
-            const group = document.getElementById('group').value || '2304021';
+            const applicant = document.getElementById('applicant').value || '苏靖远';
+            const team = document.getElementById('team').value || '网络空间安全学院';
+            const group = document.getElementById('group').value || '3008001';
             const leaveType = document.getElementById('leaveType').value;
             const leaveCategory = document.getElementById('leaveCategory').value;
             const startTime = formatDateTime(document.getElementById('startTime').value);
@@ -505,12 +517,17 @@ ${bodyInner}
             location.href = 'detail.html';
         }
 
+        function parseDT(str) {
+            if (!str) return null;
+            const m = String(str).replace('T', ' ').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+            if (!m) return null;
+            return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+        }
+
         function calculateDays(start, end) {
-            if (!start || !end) return '0';
-            const startDate = new Date(start);
-            const endDate = new Date(end);
-            const diffTime = endDate - startDate;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const a = parseDT(start), b = parseDT(end);
+            if (!a || !b) return '0';
+            const diffDays = Math.ceil((b - a) / (1000 * 60 * 60 * 24));
             return diffDays > 0 ? diffDays : '0';
         }
 
