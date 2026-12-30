@@ -102,7 +102,7 @@
 
         <div class="form-group">
             <label for="applicant">申请人姓名：</label>
-            <input type="text" id="applicant" placeholder="例如：苏靖远">
+            <input type="text" id="applicant" placeholder="例如：刘宇恒">
         </div>
 
         <div class="form-group">
@@ -117,20 +117,8 @@
         </div>
 
         <div class="form-group">
-            <label for="team">学院：</label>
-            <select id="team">
-                <option value="公安管理学院">公安管理学院</option>
-                <option value="治安学院">治安学院</option>
-                <option value="侦查学院">侦查学院</option>
-                <option value="刑事科学技术学院">刑事科学技术学院</option>
-                <option value="网络空间安全学院" selected>网络空间安全学院</option>
-                <option value="法学院">法学院</option>
-                <option value="警体战训学院">警体战训学院</option>
-                <option value="国际合作学院（国际合作中心）">国际合作学院（国际合作中心）</option>
-                <option value="国家安全学院">国家安全学院</option>
-                <option value="数智警务技术学院">数智警务技术学院</option>
-                <option value="交通管理学院">交通管理学院</option>
-            </select>
+            <label for="team">大队：</label>
+            <input type="text" id="team" placeholder="例如：国合学院学生大队">
         </div>
 
         <div class="form-group">
@@ -171,7 +159,30 @@
             <input type="text" id="destination" placeholder="例如：江苏省南京市">
         </div>
 
+        <div class="form-group">
+            <label for="status">状态：</label>
+            <select id="status">
+                <option value="审核通过">审核通过</option>
+                <option value="销假待审核">销假待审核</option>
+                <option value="已销假">已销假</option>
+                <option value="已撤销">已撤销</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="reason">请假事由：</label>
+            <textarea id="reason" rows="2" placeholder="例如：购物"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="remark">备注：</label>
+            <input type="text" id="remark" placeholder="（可留空）">
+        </div>
+
         <button class="submit-btn" type="button" onclick="generatePage()">生成请假单</button>
+        <p style="text-align:center; margin-top:18px; font-size:14px;">
+            <a href="home.html" style="color:#1a73e8; text-decoration:none;">查看完整流程（学工系统 → 我的请假 → 请假信息查看）</a>
+        </p>
     </div>
 
     <script>
@@ -460,93 +471,38 @@ ${bodyInner}
         }
 
         function generatePage() {
-            const applicant = document.getElementById('applicant').value || '苏靖远';
-            const team = document.getElementById('team').value || '网络空间安全学院';
-            const group = document.getElementById('group').value || '3008001';
+            const applicant = document.getElementById('applicant').value || '刘宇恒';
+            const team = document.getElementById('team').value || '国合学院学生大队';
+            const group = document.getElementById('group').value || '2304021';
             const leaveType = document.getElementById('leaveType').value;
             const leaveCategory = document.getElementById('leaveCategory').value;
             const startTime = formatDateTime(document.getElementById('startTime').value);
             const endTime = formatDateTime(document.getElementById('endTime').value);
             const destination = document.getElementById('destination').value || '江苏省南京市';
             const days = calculateDays(startTime, endTime);
+            const status = (document.getElementById('status') || {}).value || '审核通过';
+            const reason = (document.getElementById('reason') || {}).value || '';
+            const remark = (document.getElementById('remark') || {}).value || '';
             const applicationTimeStr = getApplicationTimeDisplay();
-            const applicationTimeDisplay = applicationTimeStr ? escapeHtml(applicationTimeStr) : '——';
 
-            const bodyInner = `
-    <div class="fixed-top">
-        <div class="top-nav">
-            <div class="nav-left">
-                <span class="nav-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></span>
-                <span class="nav-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
-            </div>
-            <div class="nav-title">请假信息查看</div>
-            <div class="nav-right">
-                <span class="nav-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></span>
-            </div>
-        </div>
-        <div class="status-bar">
-            <div class="status">审核通过</div>
-            <div class="applicant-info">
-                <div class="applicant">${escapeHtml(applicant)}--发起申请</div>
-                <div class="time">${applicationTimeDisplay}</div>
-            </div>
-        </div>
-    </div>
+            const data = {
+                applicant: applicant,
+                applyTime: applicationTimeStr,
+                team: team,
+                group: group,
+                leaveType: leaveType,
+                leaveCategory: leaveCategory,
+                startTime: startTime,
+                endTime: endTime,
+                days: days,
+                destination: destination,
+                status: status,
+                reason: reason,
+                remark: remark
+            };
+            try { localStorage.setItem('fustu_leavedata', JSON.stringify(data)); } catch (e) {}
 
-    <div class="content">
-        <div class="section-title">个人信息</div>
-        <div class="card">
-            <div class="info-row">
-                <div class="info-label">学院：</div>
-                <div class="info-value">${escapeHtml(team)}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">区队：</div>
-                <div class="info-value">${escapeHtml(group)}</div>
-            </div>
-        </div>
-
-        <div class="section-title">请假信息</div>
-        <div class="card">
-            <div class="info-row">
-                <div class="info-label">请假种类：</div>
-                <div class="info-value">${escapeHtml(leaveType)}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">请假类型：</div>
-                <div class="info-value">${escapeHtml(leaveCategory)}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">开始时间：</div>
-                <div class="info-value">${escapeHtml(startTime)}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">结束时间：</div>
-                <div class="info-value">${escapeHtml(endTime)}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">请假天数：</div>
-                <div class="info-value">${escapeHtml(String(days))}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">请假去向：</div>
-                <div class="info-value">${escapeHtml(destination)}</div>
-            </div>
-            <a href="#" class="more-link" onclick="return false">
-                <span>点击查看更多</span>
-                <span class="more-ico" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 2.5v5M2.5 5.2L5 7.5l2.5-2.3"/></svg></span>
-            </a>
-        </div>
-    </div>
-
-    <div class="footer">
-        <button type="button" class="view-btn">查看请假位置</button>
-    </div>`;
-
-            const htmlContent = getGeneratedPageHtml(`${escapeHtml(applicant)}的请假单`, bodyInner);
-            const newWindow = window.open('', '_blank');
-            newWindow.document.write(htmlContent);
-            newWindow.document.close();
+            location.href = 'detail.html';
         }
 
         function calculateDays(start, end) {
